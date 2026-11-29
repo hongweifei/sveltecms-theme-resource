@@ -76,7 +76,12 @@ const notFound: ThemeTemplateDeclaration = {
 	component: NotFoundTemplate
 };
 
-const theme: ThemeConfig = {
+/**
+ * 导出形态是模板契约的一部分（ensure-host / package / npm-pkg 三个脚本都锚定
+ * `export default {` 字面量来读 name 与 version）。改成先赋给常量再导出会让
+ * 宿主装配期读不到主题名，pnpm dev / CI 直接失败——所以这里保持字面量导出。
+ */
+export default {
 	name: 'resource',
 	label: '资源分享',
 	version: '0.1.0',
@@ -155,6 +160,4 @@ const theme: ThemeConfig = {
 	 * 渲染期转 503，后台主题页列出依赖状态。
 	 */
 	requires: { plugins: ['resource'] }
-};
-
-export default theme;
+} satisfies ThemeConfig;
