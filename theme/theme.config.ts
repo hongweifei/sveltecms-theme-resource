@@ -166,10 +166,10 @@ export default {
 				{
 					key: 'searchPath',
 					type: 'text',
-					// 与站点其他主题共存时改成前缀路径（如 /resource/search），
-					// 否则根级 /search 会与站点自己的搜索页抢同一 URL
-					label: '资源搜索路径（共存时改成前缀，如 /resource/search）',
-					default: '/search'
+					// 默认指向列表页（搜索 = 列表页 + ?q=），不会与站点自己的搜索页
+					// 抢根级 URL；独占整站且想用独立搜索页时改成 /search
+					label: '资源搜索路径（默认同列表页，搜索以 ?q= 呈现）',
+					default: '/resource'
 				}
 			]
 		}

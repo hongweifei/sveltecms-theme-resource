@@ -9,13 +9,14 @@ import { DEFAULT_SETTINGS, readSettings } from './settings';
 describe('主题设置：路径', () => {
 	it('默认值与独立站点形态一致', () => {
 		expect(DEFAULT_SETTINGS.listPath).toBe('/resource');
-		expect(DEFAULT_SETTINGS.searchPath).toBe('/search');
+		// 搜索默认落到列表页（?q=），不占根级 /search
+		expect(DEFAULT_SETTINGS.searchPath).toBe('/resource');
 	});
 
 	it('缺省时回退默认路径', () => {
 		const s = readSettings({});
 		expect(s.listPath).toBe('/resource');
-		expect(s.searchPath).toBe('/search');
+		expect(s.searchPath).toBe('/resource');
 	});
 
 	it('接受前缀形态，覆盖共存部署', () => {
@@ -32,6 +33,6 @@ describe('主题设置：路径', () => {
 
 	it('空白值回退默认，不产生空路径', () => {
 		expect(readSettings({ listPath: '   ' }).listPath).toBe('/resource');
-		expect(readSettings({ searchPath: '' }).searchPath).toBe('/search');
+		expect(readSettings({ searchPath: '' }).searchPath).toBe('/resource');
 	});
 });

@@ -9,11 +9,10 @@ export interface ResourceSettings {
 	/**
 	 * 资源列表页与搜索页的路径。
 	 *
-	 * 默认 `/resource` 与 `/search` 适合「整站就是这个主题」的独立站点。当资源
-	 * 主题只是按路径分配给一部分页面（例如博客里的 /resource），根级的 /search
-	 * 会与站点自己的搜索页抢同一个 URL——分配规则按路径匹配，两个主题都声明
-	 * `/search` 时只有一个能命中，另一个页面就 404。把这里改成 `/resource/search`
-	 * 之类的前缀路径，即可与既有站点共存。
+	 * 默认把列表页与搜索页都指向 `/resource`：搜索就是列表页加 `?q=`，一个路由
+	 * 承担两件事。这也让「只覆盖 /resource 前缀」的部署天然不需要额外配置——
+	 * 不会有第二个根级 URL 去和站点自己的搜索页抢。独占整站时若想用独立搜索页，
+	 * 把 searchPath 改成 `/search` 即可（主题声明了该模板）。
 	 */
 	listPath: string;
 	searchPath: string;
@@ -28,7 +27,7 @@ const DEFAULTS: ResourceSettings = {
 	perPage: 18,
 	footerText: '',
 	listPath: '/resource',
-	searchPath: '/search'
+	searchPath: '/resource'
 };
 
 function text(value: unknown, fallback: string): string {
