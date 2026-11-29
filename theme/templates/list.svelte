@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { link } from '../lib/links';
 	import { createTranslator, type ThemeLabels } from '../lib/i18n';
 	import ResourceCard from '../components/ResourceCard.svelte';
 	import type { ListData } from './list.loader';
@@ -20,6 +19,13 @@
 
 	const t = $derived(createTranslator(themeLabels));
 
+	/**
+	 * 列表页基址（含语言前缀与当前筛选之外的部分）由 loader 按站点设置算好，
+	 * 模板不自己拼 `/resource`——那样在「资源主题只覆盖 /resource 前缀」的
+	 * 部署里会把链接写回一个该主题不负责的地址。
+	 */
+	const basePath = $derived(pagination.base.split('?')[0]);
+
 	function hrefFor(overrides: Record<string, string | null>): string {
 		const params = new URLSearchParams();
 		const base: Record<string, string | null> = {
@@ -31,7 +37,7 @@
 		};
 		for (const [key, value] of Object.entries(base)) if (value) params.set(key, value);
 		const suffix = params.toString();
-		return link('/resource') + (suffix ? `?${suffix}` : '');
+		return basePath + (suffix ? `?${suffix}` : '');
 	}
 
 	function pageHref(page: number): string {

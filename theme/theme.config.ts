@@ -59,6 +59,13 @@ const taxonomy: ThemeTemplateDeclaration<TaxonomyData> = {
 	loader: taxonomyLoader
 };
 
+/**
+ * 搜索页默认挂在 `/search`，与「资源主题独占整站」的常见形态一致。
+ * 搜索路径可在设置里改（`searchPath`），以便与同一站点上的其他主题共存；
+ * 但模板的 match 是静态声明，读不到站点设置，故这里仍是 `/search`。
+ * 走前缀形态时（如 `/resource/search`），该模板不参与匹配，由 list 模板
+ * 按 `/resource` 前缀承接，搜索词经 `?q=` 传递。
+ */
 const search: ThemeTemplateDeclaration<SearchData> = {
 	id: 'resource-search',
 	type: 'search',
@@ -140,6 +147,30 @@ export default {
 			fields: [
 				{ key: 'accent', type: 'color', label: '强调色', default: '#e8663d' },
 				{ key: 'perPage', type: 'number', label: '每页资源数', default: 18 }
+			]
+		},
+		{
+			/**
+			 * 路径：独占整站时保持默认；作为站点的一部分（按路径分配主题）时，
+			 * 把 searchPath 改到资源前缀下，避免与站点自己的 /search 抢同一 URL。
+			 */
+			key: 'paths',
+			label: '路径',
+			fields: [
+				{
+					key: 'listPath',
+					type: 'text',
+					label: '资源列表路径',
+					default: '/resource'
+				},
+				{
+					key: 'searchPath',
+					type: 'text',
+					// 与站点其他主题共存时改成前缀路径（如 /resource/search），
+					// 否则根级 /search 会与站点自己的搜索页抢同一 URL
+					label: '资源搜索路径（共存时改成前缀，如 /resource/search）',
+					default: '/search'
+				}
 			]
 		}
 	],

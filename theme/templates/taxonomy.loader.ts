@@ -23,7 +23,7 @@ export const loader: TemplateLoaderFn<TaxonomyData> = async (ctx) => {
 	const settings = readSettings(ctx.settings);
 	const entries = archive.entries.filter((entry) => entry.collection === 'resource');
 	const hrefOf = (record: Record<string, unknown>) =>
-		ctx.urlFor(`/resource/${String(record.slug ?? record.id)}`);
+		ctx.urlFor(`${settings.listPath}/${String(record.slug ?? record.id)}`);
 	const { cards } = await loadCards(
 		ctx.cms,
 		entries.map((entry) => entry.record),

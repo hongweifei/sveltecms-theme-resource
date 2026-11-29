@@ -13,7 +13,8 @@ const customizer: ThemeCustomizerConfig = {
 			fields: ['siteName', 'siteDescription', 'footerText']
 		},
 		{ key: 'hero', label: '首页', fields: ['heroTitle', 'heroText'] },
-		{ key: 'style', label: '样式', fields: ['accent', 'perPage'] }
+		{ key: 'style', label: '样式', fields: ['accent', 'perPage'] },
+		{ key: 'paths', label: '路径', fields: ['listPath', 'searchPath'] }
 	]
 };
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { link } from '../lib/links';
 	import { createTranslator, type ThemeLabels } from '../lib/i18n';
+	import { readSettings } from '../lib/settings';
 	import ResourceCard from '../components/ResourceCard.svelte';
 	import type { SearchData } from './search.loader';
 
@@ -8,16 +9,18 @@
 		query,
 		cards,
 		total,
-		themeLabels = {} as ThemeLabels
-	}: SearchData & { themeLabels?: ThemeLabels } = $props();
+		themeLabels = {} as ThemeLabels,
+		settings = {} as Record<string, unknown>
+	}: SearchData & { themeLabels?: ThemeLabels; settings?: Record<string, unknown> } = $props();
 
 	const t = $derived(createTranslator(themeLabels));
+	const site = $derived(readSettings(settings));
 </script>
 
 <section class="page-head">
 	<p class="eyebrow">{t('search_title')}</p>
 	<h1>{t('search_title')}</h1>
-	<form class="hero-search" action={link('/search')} method="GET" role="search">
+	<form class="hero-search" action={link(site.searchPath)} method="GET" role="search">
 		<input
 			name="q"
 			type="search"

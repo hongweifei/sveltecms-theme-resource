@@ -74,7 +74,7 @@ export const loader: TemplateLoaderFn<ListData> = async (ctx) => {
 				});
 
 	const hrefOf = (record: Record<string, unknown>) =>
-		ctx.urlFor(`/resource/${String(record.slug ?? record.id)}`);
+		ctx.urlFor(`${settings.listPath}/${String(record.slug ?? record.id)}`);
 	const { cards } = await loadCards(ctx.cms, result.data, ctx.locale, hrefOf);
 	const active = categorySlug ? 'category' : tagSlug ? 'tag' : 'all';
 	const activeName =
@@ -88,7 +88,7 @@ export const loader: TemplateLoaderFn<ListData> = async (ctx) => {
 	if (categorySlug) params.set('category', categorySlug);
 	if (tagSlug) params.set('tag', tagSlug);
 	if (sortParam !== 'latest') params.set('sort', sortParam);
-	const base = ctx.urlFor('/resource') + (params.toString() ? `?${params.toString()}` : '');
+	const base = ctx.urlFor(settings.listPath) + (params.toString() ? `?${params.toString()}` : '');
 
 	return {
 		title: activeName,

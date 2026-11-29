@@ -38,7 +38,7 @@ export const loader: TemplateLoaderFn<DetailData> = async (ctx) => {
 	const vocabularies = await ctx.cms.taxonomy.listVocabularies();
 	const vocabNames = new Map(vocabularies.map((vocab) => [vocab.id, vocab.name]));
 	const hrefOf = (item: Record<string, unknown>) =>
-		ctx.urlFor(`/resource/${String(item.slug ?? item.id)}`);
+		ctx.urlFor(`${settings.listPath}/${String(item.slug ?? item.id)}`);
 	const { cards: related } = await loadCards(ctx.cms, relatedPage.data, ctx.locale, hrefOf);
 	const date = dateDisplay(record.date, ctx.locale);
 	const categoryTerm = terms.find(
@@ -54,7 +54,7 @@ export const loader: TemplateLoaderFn<DetailData> = async (ctx) => {
 		resource: {
 			id: String(record.id ?? ''),
 			title: textOf(record, 'title') || slug,
-			href: ctx.urlFor(`/resource/${String(record.slug ?? record.id)}`),
+			href: ctx.urlFor(`${settings.listPath}/${String(record.slug ?? record.id)}`),
 			summary: textOf(record, 'summary'),
 			cover: mediaUrl(record.cover),
 			date: date.display,

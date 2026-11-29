@@ -25,7 +25,7 @@ export const loader: TemplateLoaderFn<SearchData> = async (ctx) => {
 			})
 		: { data: [], meta: { total: 0 } };
 	const hrefOf = (record: Record<string, unknown>) =>
-		ctx.urlFor(`/resource/${String(record.slug ?? record.id)}`);
+		ctx.urlFor(`${settings.listPath}/${String(record.slug ?? record.id)}`);
 	const { cards } = await loadCards(ctx.cms, result.data, ctx.locale, hrefOf);
 	return {
 		query,

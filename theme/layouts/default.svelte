@@ -30,7 +30,7 @@
 			? navItems
 			: [
 					{ key: 'home', label: t('nav_home'), href: link('/') },
-					{ key: 'resources', label: t('nav_resources'), href: link('/resource') },
+					{ key: 'resources', label: t('nav_resources'), href: link(site.listPath) },
 					{ key: 'categories', label: t('nav_categories'), href: link('/resource_category') },
 					{ key: 'tags', label: t('nav_tags'), href: link('/resource_tag') }
 				]
@@ -66,7 +66,7 @@
 					</a>
 				{/each}
 			</nav>
-			<form class="site-search" action={link('/search')} method="GET" role="search">
+			<form class="site-search" action={link(site.searchPath)} method="GET" role="search">
 				<input
 					name="q"
 					type="search"

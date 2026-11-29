@@ -29,7 +29,7 @@ export const loader: TemplateLoaderFn<HomeData> = async (ctx) => {
 	]);
 
 	const hrefOf = (record: Record<string, unknown>) =>
-		ctx.urlFor(`/resource/${String(record.slug ?? record.id)}`);
+		ctx.urlFor(`${settings.listPath}/${String(record.slug ?? record.id)}`);
 	const [latest, featured, all] = await Promise.all([
 		loadCards(ctx.cms, latestPage.data, ctx.locale, hrefOf),
 		loadCards(ctx.cms, featuredPage.data, ctx.locale, hrefOf),

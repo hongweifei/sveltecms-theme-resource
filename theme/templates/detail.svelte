@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { browser } from '$app/env';
 	import ThemePluginSlot from '#lib/cms/components/slots/ThemePluginSlot.svelte';
 	import { link } from '../lib/links';
 	import { createTranslator, type ThemeLabels } from '../lib/i18n';
+	import { readSettings } from '../lib/settings';
 	import DownloadActions from '../components/DownloadActions.svelte';
 	import ResourceCard from '../components/ResourceCard.svelte';
 	import type { DetailData } from './detail.loader';
@@ -9,16 +11,36 @@
 	let {
 		resource,
 		related,
-		themeLabels = {} as ThemeLabels
-	}: DetailData & { themeLabels?: ThemeLabels } = $props();
+		themeLabels = {} as ThemeLabels,
+		settings = {} as Record<string, unknown>
+	}: DetailData & { themeLabels?: ThemeLabels; settings?: Record<string, unknown> } = $props();
 
 	const t = $derived(createTranslator(themeLabels));
+	const site = $derived(readSettings(settings));
+
+	/**
+	 * 向插件插槽公布「当前页面绑定的是哪个内容项」。
+	 *
+	 * 评论、分享一类插件在挂载时读 `window.__CMS_PAGE__` 拿到 contentId /
+	 * collection，据此按内容项而不是按 URL 绑定数据。不在详情模板里写入，
+	 * 插件只能退回纯路径绑定——评论区会拿不到类型白名单而整块不渲染。
+	 * props 变化（同路由切换条目）时用 $effect 跟随更新。
+	 */
+	function publishPageContext() {
+		(window as unknown as { __CMS_PAGE__?: { id: string; collection?: string } }).__CMS_PAGE__ = {
+			id: resource.id,
+			collection: 'resource'
+		};
+	}
+
+	if (browser) publishPageContext();
+	$effect(publishPageContext);
 </script>
 
 <nav class="breadcrumb" aria-label={t('breadcrumb_resources')}>
 	<a href={link('/')}>{t('breadcrumb_home')}</a>
 	<span>/</span>
-	<a href={link('/resource')}>{t('breadcrumb_resources')}</a>
+	<a href={link(site.listPath)}>{t('breadcrumb_resources')}</a>
 	{#if resource.category}
 		<span>/</span>
 		<a href={link(`/resource_category/${resource.category.slug}`)}>

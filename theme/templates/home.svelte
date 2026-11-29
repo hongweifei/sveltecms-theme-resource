@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { link } from '../lib/links';
 	import { createTranslator, type ThemeLabels } from '../lib/i18n';
+	import { readSettings } from '../lib/settings';
 	import ResourceCard from '../components/ResourceCard.svelte';
 	import type { HomeData } from './home.loader';
 
@@ -13,10 +14,12 @@
 		featured,
 		latest,
 		categories,
-		themeLabels = {} as ThemeLabels
-	}: HomeData & { themeLabels?: ThemeLabels } = $props();
+		themeLabels = {} as ThemeLabels,
+		settings = {} as Record<string, unknown>
+	}: HomeData & { themeLabels?: ThemeLabels; settings?: Record<string, unknown> } = $props();
 
 	const t = $derived(createTranslator(themeLabels));
+	const site = $derived(readSettings(settings));
 </script>
 
 <section class="hero">
@@ -24,7 +27,7 @@
 		<p class="eyebrow">{t('home_eyebrow')}</p>
 		<h1>{heroTitle}</h1>
 		<p class="hero-text">{heroText}</p>
-		<form class="hero-search" action={link('/search')} method="GET" role="search">
+		<form class="hero-search" action={link(site.searchPath)} method="GET" role="search">
 			<input
 				name="q"
 				type="search"
@@ -46,7 +49,7 @@
 	<section class="section">
 		<div class="section-head">
 			<h2>{t('home_categories')}</h2>
-			<a href={link('/resource')}>{t('home_view_all')}</a>
+			<a href={link(site.listPath)}>{t('home_view_all')}</a>
 		</div>
 		<div class="category-chips">
 			{#each categories as category (category.slug)}
@@ -60,7 +63,7 @@
 	<section class="section">
 		<div class="section-head">
 			<h2>{t('home_featured')}</h2>
-			<a href={link('/resource')}>{t('home_view_all')}</a>
+			<a href={link(site.listPath)}>{t('home_view_all')}</a>
 		</div>
 		<div class="resource-grid resource-grid--featured">
 			{#each featured as card (card.id)}
@@ -73,7 +76,7 @@
 <section class="section">
 	<div class="section-head">
 		<h2>{t('home_latest')}</h2>
-		<a href={link('/resource')}>{t('home_view_all')}</a>
+		<a href={link(site.listPath)}>{t('home_view_all')}</a>
 	</div>
 	{#if latest.length === 0}
 		<p class="empty">{t('home_empty')}</p>
