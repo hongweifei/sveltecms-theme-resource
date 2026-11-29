@@ -13,7 +13,15 @@
  *   node scripts/prepare-npm-pkg.mjs
  *   npm publish ./dist/npm --access public
  */
-import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, statSync, rmSync } from 'node:fs';
+import {
+	readFileSync,
+	writeFileSync,
+	mkdirSync,
+	cpSync,
+	readdirSync,
+	statSync,
+	rmSync
+} from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 

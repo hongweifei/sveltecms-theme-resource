@@ -22,15 +22,15 @@ pnpm package     # dist/resource-<version>.zip + SHA-256
 
 ## 页面
 
-| 路径 | 模板 | 内容 |
-| --- | --- | --- |
-| `/` | `home` | 搜索、统计、分类入口、精选、最近更新 |
-| `/resource` | `list` | 分类/标签筛选、最新/下载/点赞排序、分页 |
-| `/resource/{slug}` | `detail` | 资源信息、下载区、点赞收藏、正文、评论、相关资源 |
-| `/resource_category/{slug}` | `taxonomy` | 分类归档 |
-| `/resource_tag/{slug}` | `taxonomy` | 标签归档 |
-| `/search?q=` | `search` | 资源搜索 |
-| 其他 | `404` | 兜底 |
+| 路径                        | 模板       | 内容                                             |
+| --------------------------- | ---------- | ------------------------------------------------ |
+| `/`                         | `home`     | 搜索、统计、分类入口、精选、最近更新             |
+| `/resource`                 | `list`     | 分类/标签筛选、最新/下载/点赞排序、分页          |
+| `/resource/{slug}`          | `detail`   | 资源信息、下载区、点赞收藏、正文、评论、相关资源 |
+| `/resource_category/{slug}` | `taxonomy` | 分类归档                                         |
+| `/resource_tag/{slug}`      | `taxonomy` | 标签归档                                         |
+| `/search?q=`                | `search`   | 资源搜索                                         |
+| 其他                        | `404`      | 兜底                                             |
 
 列表与详情用 `/[collection]`、`/[collection]/[slug]` 占位，loader 里校验 `collection === 'resource'`，因此资源集合改名需同步改 loader。
 
@@ -38,10 +38,10 @@ pnpm package     # dist/resource-<version>.zip + SHA-256
 
 后台「主题 → 设置」：
 
-| 分组 | 字段 |
-| --- | --- |
+| 分组 | 字段                                        |
+| ---- | ------------------------------------------- |
 | 站点 | `siteName`、`siteDescription`、`footerText` |
-| 首页 | `heroTitle`、`heroText` |
+| 首页 | `heroTitle`、`heroText`                     |
 | 样式 | `accent`（强调色）、`perPage`（每页资源数） |
 
 `theme.customizer.ts` 把同样字段分面板暴露给实时预览，`theme.test.ts` 断言面板引用的字段都真实存在。

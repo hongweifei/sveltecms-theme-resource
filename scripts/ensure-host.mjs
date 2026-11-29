@@ -29,8 +29,9 @@ const REPO = process.env.SVELTECMS_REPO || 'https://gitee.com/hongweifei/sveltec
 const REF = process.env.SVELTECMS_REF || 'master';
 /** 失败提示里给出可直接粘贴的命令——版本取本仓 packageManager，不另写死一个版本 */
 const PNPM_VERSION =
-	/pnpm@([\d.]+)/.exec(JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).packageManager ?? '')?.[1] ??
-	'latest';
+	/pnpm@([\d.]+)/.exec(
+		JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).packageManager ?? ''
+	)?.[1] ?? 'latest';
 
 /**
  * 主题名 = theme.config.ts 的 config.name。
