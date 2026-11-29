@@ -1,0 +1,42 @@
+{
+  "name": "sveltecms-theme-resource",
+  "version": "0.1.0",
+  "description": "SvelteCMS 资源分享主题：列表、分类筛选、详情下载与评论",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "ensure": "node scripts/ensure-host.mjs",
+    "host:update": "node scripts/ensure-host.mjs --update",
+    "dev": "node scripts/ensure-host.mjs && concurrently -k -n host,watch -c cyan,green \"pnpm --dir .sveltecms exec vite dev --port 5180 --strictPort\" \"node scripts/sync-watch.mjs\"",
+    "test": "node scripts/ensure-host.mjs && vitest run",
+    "test:watch": "node scripts/ensure-host.mjs && vitest",
+    "check": "node scripts/ensure-host.mjs && svelte-check --tsconfig ./tsconfig.json",
+    "package": "node scripts/package.mjs",
+    "npm-pkg": "node scripts/prepare-npm-pkg.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "adm-zip": "^0.6.1",
+    "concurrently": "^9.1.0",
+    "svelte": "^5.58.0",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  },
+  "sveltecms": {
+    "repo": "https://gitee.com/hongweifei/sveltecms-starter.git"
+  },
+  "keywords": [
+    "sveltecms",
+    "theme",
+    "resource",
+    "download",
+    "svelte",
+    "cms"
+  ],
+  "license": "MIT"
+}

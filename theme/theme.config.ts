@@ -1,0 +1,172 @@
+import type {
+  ThemeConfig,
+  ThemeTemplateDeclaration,
+} from "#lib/cms/types/theme.ts";
+import DefaultLayout from "./layouts/default.svelte";
+import HomeTemplate from "./templates/home.svelte";
+import { loader as homeLoader, type HomeData } from "./templates/home.loader";
+import ListTemplate from "./templates/list.svelte";
+import { loader as listLoader, type ListData } from "./templates/list.loader";
+import DetailTemplate from "./templates/detail.svelte";
+import {
+  loader as detailLoader,
+  type DetailData,
+} from "./templates/detail.loader";
+import TaxonomyTemplate from "./templates/taxonomy.svelte";
+import {
+  loader as taxonomyLoader,
+  type TaxonomyData,
+} from "./templates/taxonomy.loader";
+import SearchTemplate from "./templates/search.svelte";
+import {
+  loader as searchLoader,
+  type SearchData,
+} from "./templates/search.loader";
+import NotFoundTemplate from "./templates/404.svelte";
+import customizer from "./theme.customizer";
+
+/**
+ * 模板声明逐条标注 ThemeTemplateDeclaration<XxxData>。
+ * 这是开关而不是糖：省略标注时 TS 要同时从 component（props 逆变位）与 loader
+ * （返回值协变位）推断 Data，两处冲突即退回泛型默认值 any，loader 与组件之间的
+ * 约束整体消失且不报错。检查器必须是 svelte-check（pnpm check）。
+ */
+const home: ThemeTemplateDeclaration<HomeData> = {
+  id: "resource-home",
+  type: "home",
+  label: "资源首页",
+  component: HomeTemplate,
+  loader: homeLoader,
+  match: { pattern: "/", priority: 100 },
+};
+
+/**
+ * 列表页：`match` 决定 URL 形态与优先级——同 type 的候选按 priority 逐条尝试，
+ * loader 抛 NotFoundError 即「拒单」，路由器继续下一候选（最终落 404 模板）。
+ * `/[collection]` 是框架的集合占位写法，loader 里再校验 collection === 'resource'。
+ */
+const list: ThemeTemplateDeclaration<ListData> = {
+  id: "resource-list",
+  type: "list",
+  label: "资源列表",
+  component: ListTemplate,
+  loader: listLoader,
+  match: { pattern: "/[collection]", priority: 90 },
+};
+
+const detail: ThemeTemplateDeclaration<DetailData> = {
+  id: "resource-detail",
+  type: "detail",
+  label: "资源详情",
+  component: DetailTemplate,
+  loader: detailLoader,
+  match: { pattern: "/[collection]/[slug]", priority: 88 },
+};
+
+const taxonomy: ThemeTemplateDeclaration<TaxonomyData> = {
+  id: "resource-taxonomy",
+  type: "taxonomy",
+  label: "资源分类与标签",
+  component: TaxonomyTemplate,
+  loader: taxonomyLoader,
+};
+
+const search: ThemeTemplateDeclaration<SearchData> = {
+  id: "resource-search",
+  type: "search",
+  label: "资源搜索",
+  component: SearchTemplate,
+  loader: searchLoader,
+  match: { pattern: "/search", priority: 89 },
+};
+
+/** 404 无 loader：全部候选拒单后由路由器兜底渲染，并输出真实 404 状态码 */
+const notFound: ThemeTemplateDeclaration = {
+  id: "resource-404",
+  type: "404",
+  label: "404 页面",
+  component: NotFoundTemplate,
+};
+
+const theme: ThemeConfig = {
+  name: "resource",
+  label: "资源分享",
+  version: "0.1.0",
+  description: "资源列表、分类筛选、详情下载与评论的响应式主题",
+  author: "SvelteCMS",
+
+  layouts: { default: DefaultLayout },
+  defaultLayout: "default",
+  templates: [home, list, detail, taxonomy, search, notFound],
+
+  /**
+   * 站长设置：分组 → 字段。cssVar 让字段直接映射成 CSS 变量（宿主注入 :root），
+   * 本主题在布局上用内联变量覆盖 --accent，因此这里只需普通 color 字段。
+   */
+  settings: [
+    {
+      key: "general",
+      label: "站点",
+      fields: [
+        {
+          key: "siteName",
+          type: "text",
+          label: "站点名称",
+          default: "资源分享",
+        },
+        {
+          key: "siteDescription",
+          type: "textarea",
+          label: "站点描述",
+          default: "整理与分享值得收藏的资源",
+        },
+        { key: "footerText", type: "text", label: "页脚补充文案", default: "" },
+      ],
+    },
+    {
+      key: "hero",
+      label: "首页",
+      fields: [
+        {
+          key: "heroTitle",
+          type: "text",
+          label: "首页标题",
+          default: "发现好资源",
+        },
+        {
+          key: "heroText",
+          type: "textarea",
+          label: "首页说明",
+          default: "软件、素材、文档与工具，按分类整理，登录后即可下载。",
+        },
+      ],
+    },
+    {
+      key: "style",
+      label: "样式",
+      fields: [
+        { key: "accent", type: "color", label: "强调色", default: "#e8663d" },
+        { key: "perPage", type: "number", label: "每页资源数", default: 18 },
+      ],
+    },
+  ],
+
+  customizer,
+
+  /**
+   * 前台文案（themeLabels 注入布局与模板）。
+   * 必须 `export default` 一个扁平 map——类型已收紧为 Promise<{ default: ... }>。
+   */
+  locales: {
+    "zh-CN": () => import("./locales/zh-CN"),
+    en: () => import("./locales/en"),
+  },
+
+  /**
+   * 依赖声明：plugins 要求插件已启用。缺依赖时主题不可激活、不可分配、
+   * 渲染期转 503，后台主题页列出依赖状态。
+   */
+  requires: { plugins: ["resource"] },
+};
+
+export default theme;
