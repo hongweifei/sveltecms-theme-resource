@@ -72,3 +72,35 @@ describe('主题契约自检', () => {
 		for (const keys of rest) expect(keys).toEqual(first);
 	});
 });
+
+describe('主题设置的多语言', () => {
+	/** 主题声明的全部设置项 */
+	const fields = config.settings.flatMap((section) => section.fields);
+
+	/** 需要按语言取值的文案项；未开启 i18n 的项只有一份值 */
+	const TEXT_KEYS = ['siteName', 'siteDescription', 'footerText', 'heroTitle', 'heroText'];
+
+	it('文案类设置项都标记了 i18n，否则英文站点会显示中文默认值', () => {
+		for (const key of TEXT_KEYS) {
+			const field = fields.find((f) => f.key === key);
+			expect(field, `设置项 ${key} 存在`).toBeDefined();
+			expect(field?.i18n, `设置项 ${key} 应标记 i18n`).toBe(true);
+		}
+	});
+
+	it('标记了 i18n 的设置项，默认值覆盖主题支持的每种语言', () => {
+		const themeLocales = Object.keys(config.locales ?? {});
+		expect(themeLocales.length).toBeGreaterThan(0);
+		for (const field of fields.filter((f) => f.i18n)) {
+			const value = field.default;
+			expect(typeof value, `${field.key} 的默认值应是按语言的对象`).toBe('object');
+			expect(value).not.toBeNull();
+			for (const locale of themeLocales) {
+				expect(
+					Object.prototype.hasOwnProperty.call(value, locale),
+					`${field.key} 缺少 ${locale} 的默认值`
+				).toBe(true);
+			}
+		}
+	});
+});

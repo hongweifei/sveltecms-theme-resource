@@ -1,4 +1,8 @@
-import type { ThemeConfig, ThemeTemplateDeclaration } from '#lib/cms/types/theme.ts';
+import type {
+	ThemeConfig,
+	ThemeSettingSection,
+	ThemeTemplateDeclaration
+} from '#lib/cms/types/theme.ts';
 import DefaultLayout from './layouts/default.svelte';
 import HomeTemplate from './templates/home.svelte';
 import { loader as homeLoader, type HomeData } from './templates/home.loader';
@@ -88,6 +92,101 @@ const notFound: ThemeTemplateDeclaration = {
  * `export default {` 字面量来读 name 与 version）。改成先赋给常量再导出会让
  * 宿主装配期读不到主题名，pnpm dev / CI 直接失败——所以这里保持字面量导出。
  */
+/**
+ * 站长设置：分组 → 字段。
+ *
+ * 声明为 `ThemeSettingSection[]` 而不是交给 `satisfies` 推断：`i18n: true` 在
+ * 字面量推断下会收窄成 `true`，与未标记 i18n 的字段并成互斥联合，赋值报错。
+ * 显式类型让「有 i18n」与「无 i18n」的字段共处一个数组。
+ */
+const settings: ThemeSettingSection[] = [
+	{
+		key: 'general',
+		label: '站点',
+		fields: [
+			{
+				key: 'siteName',
+				type: 'text',
+				label: '站点名称',
+				i18n: true,
+				default: { 'zh-CN': '资源分享', en: 'Resource Hub' }
+			},
+			{
+				key: 'siteDescription',
+				type: 'textarea',
+				label: '站点描述',
+				i18n: true,
+				default: {
+					'zh-CN': '整理与分享值得收藏的资源',
+					en: 'A curated collection of useful resources'
+				}
+			},
+			{
+				key: 'footerText',
+				type: 'text',
+				label: '页脚补充文案',
+				i18n: true,
+				default: { 'zh-CN': '', en: '' }
+			}
+		]
+	},
+	{
+		key: 'hero',
+		label: '首页',
+		fields: [
+			{
+				key: 'heroTitle',
+				type: 'text',
+				label: '首页标题',
+				i18n: true,
+				default: { 'zh-CN': '发现好资源', en: 'Discover good resources' }
+			},
+			{
+				key: 'heroText',
+				type: 'textarea',
+				label: '首页说明',
+				i18n: true,
+				default: {
+					'zh-CN': '软件、素材、文档与工具，按分类整理，登录后即可下载。',
+					en: 'Software, assets, documents and tools, organized by category. Sign in to download.'
+				}
+			}
+		]
+	},
+	{
+		key: 'style',
+		label: '样式',
+		fields: [
+			{ key: 'accent', type: 'color', label: '强调色', default: '#e8663d' },
+			{ key: 'perPage', type: 'number', label: '每页资源数', default: 18 }
+		]
+	},
+	{
+		/**
+		 * 路径：独占整站时保持默认；作为站点的一部分（按路径分配主题）时，
+		 * 把 searchPath 改到资源前缀下，避免与站点自己的 /search 抢同一 URL。
+		 */
+		key: 'paths',
+		label: '路径',
+		fields: [
+			{
+				key: 'listPath',
+				type: 'text',
+				label: '资源列表路径',
+				default: '/resource'
+			},
+			{
+				key: 'searchPath',
+				type: 'text',
+				// 默认指向列表页（搜索 = 列表页 + ?q=），不会与站点自己的搜索页
+				// 抢根级 URL；独占整站且想用独立搜索页时改成 /search
+				label: '资源搜索路径（默认同列表页，搜索以 ?q= 呈现）',
+				default: '/resource'
+			}
+		]
+	}
+];
+
 export default {
 	name: 'resource',
 	label: '资源分享',
@@ -100,80 +199,8 @@ export default {
 	templates: [home, list, detail, taxonomy, search, notFound],
 
 	/**
-	 * 站长设置：分组 → 字段。cssVar 让字段直接映射成 CSS 变量（宿主注入 :root），
-	 * 本主题在布局上用内联变量覆盖 --accent，因此这里只需普通 color 字段。
 	 */
-	settings: [
-		{
-			key: 'general',
-			label: '站点',
-			fields: [
-				{
-					key: 'siteName',
-					type: 'text',
-					label: '站点名称',
-					default: '资源分享'
-				},
-				{
-					key: 'siteDescription',
-					type: 'textarea',
-					label: '站点描述',
-					default: '整理与分享值得收藏的资源'
-				},
-				{ key: 'footerText', type: 'text', label: '页脚补充文案', default: '' }
-			]
-		},
-		{
-			key: 'hero',
-			label: '首页',
-			fields: [
-				{
-					key: 'heroTitle',
-					type: 'text',
-					label: '首页标题',
-					default: '发现好资源'
-				},
-				{
-					key: 'heroText',
-					type: 'textarea',
-					label: '首页说明',
-					default: '软件、素材、文档与工具，按分类整理，登录后即可下载。'
-				}
-			]
-		},
-		{
-			key: 'style',
-			label: '样式',
-			fields: [
-				{ key: 'accent', type: 'color', label: '强调色', default: '#e8663d' },
-				{ key: 'perPage', type: 'number', label: '每页资源数', default: 18 }
-			]
-		},
-		{
-			/**
-			 * 路径：独占整站时保持默认；作为站点的一部分（按路径分配主题）时，
-			 * 把 searchPath 改到资源前缀下，避免与站点自己的 /search 抢同一 URL。
-			 */
-			key: 'paths',
-			label: '路径',
-			fields: [
-				{
-					key: 'listPath',
-					type: 'text',
-					label: '资源列表路径',
-					default: '/resource'
-				},
-				{
-					key: 'searchPath',
-					type: 'text',
-					// 默认指向列表页（搜索 = 列表页 + ?q=），不会与站点自己的搜索页
-					// 抢根级 URL；独占整站且想用独立搜索页时改成 /search
-					label: '资源搜索路径（默认同列表页，搜索以 ?q= 呈现）',
-					default: '/resource'
-				}
-			]
-		}
-	],
+	settings,
 
 	customizer,
 
